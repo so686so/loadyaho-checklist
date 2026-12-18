@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loadyaho progress checklist</title>
+<meta name="claude:search" content="A step-by-step progress checklist for the Loadyaho mod of the mobile game Inflation RPG, built from a community Excel guide, with guide sentences switchable between English and Korean on click. Players tick off cleared zones and bosses, maxed item dupes, gear swaps and crafts, and see overall progress as a grid of colored blocks by game mode. An item catalog tab lists weapons, armors, accessories and crafting recipes, and a collapsible Route panel lets players plan this run's hunts by field. Progress can be backed up and restored as a file or text. It works like a game walkthrough tracker with search and mode filters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1320);--card:light-dark(#ffffff,#151c2c);--line:light-dark(#e3e6ee,#273149);
+--ink:light-dark(#151a26,#e9edf6);--mut:light-dark(#5b6377,#9aa4ba);
+--hero:light-dark(#2456d6,#16348a);--hero2:light-dark(#1b43ad,#0f2566);
+--acc:#ff5a4e;--done:light-dark(#f1f6ff,#131b30);
+--nm:#3fa34d;--nm2:#0f9f9a;--hm:#f08a24;--hm2:#d6336c;--craft:light-dark(#2456d6,#7ea2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:170px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--hero);color:#fff;padding-block:28px 24px}
+h1{font:700 clamp(30px,6vw,50px)/1.05 Silkscreen,"Noto Sans KR",monospace;margin:0}
+.sub{margin:8px 0 0;color:#dbe5ff;font-size:15px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.big{text-align:right}
+.big b{font:700 clamp(44px,9vw,76px)/1 Silkscreen,monospace;display:block}
+.big span{color:#dbe5ff;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--mut);margin-left:auto}
+.stats b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.stats i{font-style:normal}
+.tabs{display:flex;gap:4px}
+.tab{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:700;border:1px solid var(--line)}
+.tab[aria-current=page]{background:var(--hero);border-color:var(--hero);color:#fff}
+.ctl{margin-top:8px}
+#map{margin-top:18px}
+.it{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.it th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:8px;border-bottom:2px solid var(--line)}
+.it td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.it td:first-child{font-weight:700}
+.it .src{color:var(--mut);font-size:14px}
+.it .st{font-variant-numeric:tabular-nums;font-size:14px}
+.it .mode{margin-left:0}
+.mode.x{background:#7a8296}
+.lk{font:inherit;font-size:14px;min-height:32px;padding:0 10px}
+.lk.on{border-color:var(--nm);color:var(--nm);font-weight:700}
+.cnt{color:var(--mut);font-size:14px;margin:12px 0 0}
+.cps{display:flex;flex-wrap:wrap;gap:4px}
+.cp{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg)}
+.cp.mx{border-color:var(--craft);color:var(--craft);font-weight:700}
+.unk{color:var(--mut);font-style:italic}
+.radd{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 10px;margin-top:6px;border-radius:8px;border:1px dashed var(--hero);color:var(--hero);background:transparent;cursor:pointer;white-space:nowrap}
+.radd.in{border-style:solid;background:var(--hero);color:#fff}
+.rbox{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.rclr{font:inherit;font-size:13px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--acc);color:var(--acc);background:transparent;cursor:pointer}
+.req{flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
+.route{position:fixed;right:16px;bottom:16px;z-index:20;width:min(380px,calc(100vw - 32px));max-height:min(62vh,560px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0004;overflow:hidden}
+.rhead{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;cursor:pointer;background:var(--hero);color:#fff}
+.rhead b{font:700 18px/1 Silkscreen,monospace}
+.rhead .tt{margin-left:auto;font-size:14px}
+.rhead .ar{font-size:13px;opacity:.85}
+.rhead:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.rbody{overflow:auto;padding:6px 10px 10px}
+.rrow{display:grid;grid-template-columns:26px 3.3em minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 2px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.rrow.hd{font-size:12px;color:var(--mut);border-bottom-width:2px}
+.ri{display:grid;place-content:center;width:24px;height:24px;border-radius:5px;background:var(--c);color:#fff;font:700 14px/1 Silkscreen,monospace}
+.ri.two{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+.rf{all:unset;cursor:pointer;font-weight:700;letter-spacing:.02em}
+.rf:hover{text-decoration:underline}.rf:focus-visible{outline:2px solid var(--acc)}
+.rn{display:flex;align-items:center;gap:2px}
+.rn button{font:inherit;font-size:16px;min-height:32px;min-width:32px;padding:0;border-radius:6px}
+.rn b{min-width:1.6em;text-align:center}
+.rfoot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding-top:8px;font-size:13px;color:var(--mut)}
+.rfoot button{margin-left:auto;min-height:36px;font-size:14px}
+.rempty{font-size:14px;color:var(--mut);margin:8px 2px}
+.route.closed .rbody{display:none}
+body{padding-bottom:90px}
+#map{display:grid;grid-template-columns:repeat(auto-fill,minmax(9px,1fr));gap:3px;background:var(--hero2);padding:10px;border-radius:8px}
+#map i{height:12px;border-radius:2px;opacity:.28;cursor:pointer}
+#map i.on{opacity:1}#map i.next{outline:2px solid #fff;outline-offset:1px;opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:#dbe5ff}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.NM{--c:var(--nm)}.NM2{--c:var(--nm2)}.HM{--c:var(--hm)}.HM2{--c:var(--hm2)}
+#map i{background:var(--c)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}.btns button{flex:none}
+input[type=search]{font:inherit;font-size:16px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);flex:1 1 200px}
+button,.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#next{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding-block:20px 60px}
+details.tips{border:1px solid var(--line);border-radius:10px;padding:4px 16px;margin-bottom:20px}
+details.tips summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+details.tips ol{margin:0 0 14px;padding-left:22px;max-width:75ch;color:var(--mut)}
+h2{font:700 24px/1.2 "Noto Sans KR",sans-serif;margin:36px 0 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+h2 small{font-size:15px;color:var(--mut);font-weight:500}
+.step{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;background:var(--card);margin:10px 0;padding:12px 14px}
+.step.ok{background:var(--done)}
+.step.ok .head .t{text-decoration:line-through;text-decoration-color:var(--mut)}
+.head{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ck{appearance:none;width:32px;height:32px;margin:6px;border:2px solid var(--mut);border-radius:7px;cursor:pointer;display:grid;place-content:center;background:var(--card)}
+.ck:checked{background:var(--c,var(--hero));border-color:var(--c,var(--hero))}
+.ck:checked::after{content:"";width:9px;height:16px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.ck.sm{width:24px;height:24px;margin:10px;border-radius:5px}
+.ck.sm:checked::after{width:6px;height:12px}
+.t{font-weight:700;font-size:17px}
+.t .id{color:var(--mut);font-weight:500;margin-right:8px}
+.mode{display:inline-block;font:700 12px/1 Silkscreen,monospace;color:#fff;background:var(--c);padding:4px 6px;border-radius:4px;margin-left:8px;vertical-align:2px}
+.boss{color:var(--acc);font-weight:700;display:block;font-size:15px}
+.req{display:flex;gap:16px;text-align:right}
+.req div{line-height:1.15}
+.req b{display:block;font:700 19px/1.1 "Noto Sans KR",sans-serif}
+.req span{font-size:13px;color:var(--mut)}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0 56px}
+.items label{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding-right:12px;font-size:14px;cursor:pointer;background:var(--bg)}
+.items label:has(:checked){border-color:var(--c);color:var(--mut);text-decoration:line-through}
+.items .ck.sm{margin:6px 6px 6px 8px;width:22px;height:22px}
+.cr{color:var(--craft);font-weight:700}
+.info{margin:8px 0 0 56px;font-size:14px;color:var(--mut);max-width:80ch}
+.subs{margin:10px 0 0 56px;display:grid;gap:4px}
+.sb{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;font-size:15px}
+.sb.note{grid-template-columns:minmax(0,1fr);color:var(--mut);font-size:14px;padding:4px 0;border-left:3px solid var(--line);padding-left:10px}
+.sb p{margin:0;padding-top:10px}
+.sb.ok p{color:var(--mut);text-decoration:line-through}
+.tag{font-size:12px;font-weight:700;margin-right:6px;padding:2px 6px;border-radius:4px;background:var(--line)}
+.tag.craft{background:var(--craft);color:#fff}
+.tag.act{background:var(--acc);color:#fff}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin-top:6px;padding-bottom:6px}
+.gear div{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;background:var(--bg)}
+.gear div i{font-style:normal;color:var(--mut);display:block;font-size:12px}
+.gear .wide{grid-column:1/-1}
+.warnbox{border:2px dashed var(--acc);border-radius:10px;padding:12px 16px;margin:24px 0;font-size:15px}
+.warnbox b{color:var(--acc)}
+.warnbox p{margin:4px 0}
+.uv{font-size:12px;color:var(--acc);font-weight:700;margin-left:6px}
+.tr{cursor:pointer;text-decoration:underline dotted var(--mut);text-underline-offset:4px;text-decoration-thickness:1px}
+.tr:hover{background:light-dark(#eef3ff,#1d2740)}.tr.ko{text-decoration-color:var(--hero)}
+.tr::after{content:"EN";font:700 10px/1 "Noto Sans KR",sans-serif;margin-left:6px;padding:2px 4px;border-radius:3px;background:var(--line);color:var(--mut);vertical-align:2px;text-decoration:none;display:inline-block}
+.tr.ko::after{content:"한";background:var(--hero);color:#fff}
+.sb.ok .tr{text-decoration:line-through}
+[hidden]{display:none!important}
+.sync{font-size:13px;color:#dbe5ff;margin-top:8px}
+footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--mut);font-size:14px}
+.bk{border:1px solid var(--line);border-radius:10px;padding:4px 16px 12px;margin:16px 0;color:var(--ink);max-width:760px}
+.bk h3{font-size:17px;margin:12px 0 4px}.bk p{margin:4px 0 10px;color:var(--mut)}
+.bkb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.bk textarea{width:100%;font:16px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#bkMsg{color:var(--hero);font-weight:700;min-height:1.4em}
+.dlg{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:16px;max-width:420px}
+.dlg::backdrop{background:#0008}
+.dlg p{margin:0 0 14px}.dlg div{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:640px){
+ .stack thead{display:none}.stack tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:first-child{flex-basis:100%;font-size:16px}.stack td.src{flex-basis:100%;order:5}.stack td.st{order:4}.stack td:empty{display:none}.stack td[data-l="No."]::before{content:"No. ";color:var(--mut);font-size:13px}.stack td[data-l="Mix No"]::before{content:"Mix ";color:var(--mut);font-size:13px}
+ .top{grid-template-columns:1fr}.big{text-align:left}
+ .head{grid-template-columns:44px minmax(0,1fr)}
+ .req{grid-column:2;text-align:left}
+ .items,.info,.subs{margin-left:0}
+ .route{right:8px;left:8px;bottom:8px;width:auto}
+ .bar{padding-block:8px}.bar .wrap{gap:6px}#q,#iq{flex-basis:100%}.stats{margin-left:0;font-size:13px;gap:2px 10px;width:100%}.stats b{font-size:14px}.stats .lg{display:none}.tab{padding:0 12px;min-height:40px}.ctl{margin-top:6px}.btns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Loadyaho progress</h1>
+    <p class="sub">Inflation RPG · 로드야호 모드 진행 체크리스트 · 패치 1.3.61000 기준 (원본 가이드: Wolfret, 2024년 2월)</p>
+   </div>
+   <div class="big"><b id="pct">0%</b><span>메인 단계 클리어</span></div>
+  </div>
+  <div id="map" aria-label="전체 단계 지도: 칸을 누르면 해당 단계로 이동"></div>
+  <div class="legend"><span class="NM">NM (노멀)</span><span class="NM2">NM2</span><span class="HM">HM (하드)</span><span class="HM2">HM2</span><span>· 흰 테두리 = 다음 단계</span></div>
+  <div class="sync" id="sync">진행 상황 불러오는 중…</div>
+ </div>
+</header>
+<div class="bar band">
+ <div class="wrap">
+  <nav class="tabs" aria-label="보기 전환"><a class="tab" id="tCheck" href="#">진행 체크</a><a class="tab" id="tItems" href="#items">아이템 도감</a></nav>
+  <div class="stats" aria-live="polite">
+   <span>단계 <b id="sMain">0/0</b></span>
+   <span><i class="lg">아이템 맥스 </i>중복 <b id="sItem">0/0</b></span>
+   <span><i class="lg">장비 </i>교체·제작<i class="lg">·세팅</i> <b id="sSub">0/0</b></span>
+  </div>
+ </div>
+ <div class="wrap ctl" id="ctlCheck">
+  <input type="search" id="q" placeholder="지역, 보스, 아이템 검색" aria-label="검색">
+  <div class="btns"><button class="chip" data-m="" aria-pressed="true">전체</button>
+  <button class="chip" data-m="NM" aria-pressed="false">NM</button>
+  <button class="chip" data-m="NM2" aria-pressed="false">NM2</button>
+  <button class="chip" data-m="HM" aria-pressed="false">HM</button>
+  <button class="chip" data-m="HM2" aria-pressed="false">HM2</button>
+  <button class="chip" id="hide" aria-pressed="false">완료 숨기기</button>
+  <button class="chip" id="lang" aria-pressed="false">모두 한글로</button>
+  <button id="next">다음 단계로 ↓</button></div>
+ </div>
+ <div class="wrap ctl" id="ctlItems" hidden>
+  <input type="search" id="iq" placeholder="아이템 이름, 획득 지역 검색" aria-label="아이템 검색">
+  <div class="btns">
+  <button class="chip" data-t="w" aria-pressed="true">무기</button>
+  <button class="chip" data-t="a" aria-pressed="false">방어구</button>
+  <button class="chip" data-t="c" aria-pressed="false">액세서리</button>
+  <button class="chip" data-t="m" aria-pressed="false">제작(Mix)</button>
+  <button class="chip" id="iunk" aria-pressed="false" hidden>미확인 포함</button>
+  <button class="chip" data-im="" aria-pressed="true">모든 모드</button>
+  <button class="chip" data-im="NM" aria-pressed="false">NM</button>
+  <button class="chip" data-im="NM2" aria-pressed="false">NM2</button>
+  <button class="chip" data-im="HM" aria-pressed="false">HM</button>
+  <button class="chip" data-im="HM2" aria-pressed="false">HM2</button>
+  <button class="chip" id="icraft" aria-pressed="false">제작 아이템만</button></div>
+ </div>
+</div>
+<main class="band">
+ <div class="wrap" id="vItems" hidden>
+  <h2>아이템 도감</h2>
+  <p class="cnt">엑셀의 Weapons·Armors·Accessories·Mix 시트입니다. 능력치는 원본 계산 시트 값(무기는 중복 1개당 %)이고, "진행표" 칸은 그 아이템을 파밍하는 첫 단계로 이동합니다. 초록색이면 진행표에서 맥스 중복을 체크한 아이템입니다.</p>
+  <p class="cnt" id="icount"></p>
+  <div class="scroll" id="mwrap" hidden><table class="it stack"><thead><tr><th>결과 아이템</th><th>제작 순서</th><th>종류</th><th>Mix No</th><th>패시브</th><th>재료</th></tr></thead><tbody id="mbody"></tbody></table></div>
+  <div class="scroll" id="iwrap"><table class="it stack" id="itable"><thead><tr><th>이름</th><th>No.</th><th>모드</th><th>획득처</th><th>능력치</th><th>진행표</th></tr></thead><tbody id="ibody"></tbody></table></div>
+ </div>
+ <div class="wrap" id="vCheck">
+  <details class="tips">
+   <summary>초보자 팁 (원문 16개)</summary>
+   <ol><li><span class="tr" data-en="This mod is based around &quot;Mirror of reflection&quot; item wchich drops on fist area lvl 1 location. Be sure to equip it on accessory slot 3 when you get it. Every time you take dmg, mirror of reflection will cause dmg = 100% of your total DEF value." data-ko="이 모드는 첫 지역 레벨 1에서 드롭되는 &quot;Mirror of Reflection&quot; 아이템이 핵심입니다. 얻으면 꼭 액세서리 3번 슬롯에 장착하세요. 피해를 받을 때마다 Mirror of Reflection이 총 DEF의 100%만큼 피해를 줍니다.">This mod is based around &quot;Mirror of reflection&quot; item wchich drops on fist area lvl 1 location. Be sure to equip it on accessory slot 3 when you get it. Every time you take dmg, mirror of reflection will cause dmg = 100% of your total DEF value.</span></li><li><span class="tr" data-en="Every duplicate weapon/armor you get makes you stronger, because is additive. For example if you get second dagger, it gives you 1% more total DEF." data-ko="무기·방어구 중복은 효과가 합산되므로 얻을 때마다 강해집니다. 예를 들어 두 번째 dagger를 얻으면 총 DEF가 1% 늘어납니다.">Every duplicate weapon/armor you get makes you stronger, because is additive. For example if you get second dagger, it gives you 1% more total DEF.</span></li><li><span class="tr" data-en="Be sure to ALWAYS get MAX ITEM DUPES before proceding. In some points the gameyou can only proceed with max dupe and massive lvl exp farming" data-ko="다음으로 넘어가기 전에 항상 아이템 중복을 최대로 채우세요. 어떤 구간은 최대 중복과 엄청난 레벨 노가다 없이는 진행할 수 없습니다">Be sure to ALWAYS get MAX ITEM DUPES before proceding. In some points the gameyou can only proceed with max dupe and massive lvl exp farming</span></li><li><span class="tr" data-en="Until you unlock HM (Hard Mode) it doesnt matter which weapon you currently equip, as i said before everything is additive. A special item in HM changes it so it does matter but i will tell below in the progression guide. Be sure to equip your best armor though." data-ko="HM(하드 모드)을 해금하기 전까지는 어떤 무기를 장착하든 상관없습니다. 앞서 말했듯 모두 합산되기 때문입니다. HM의 특별한 아이템이 이걸 바꿔서 중요해지는데, 아래 진행 가이드에서 설명합니다. 방어구는 항상 가장 좋은 것을 장착하세요.">Until you unlock HM (Hard Mode) it doesnt matter which weapon you currently equip, as i said before everything is additive. A special item in HM changes it so it does matter but i will tell below in the progression guide. Be sure to equip your best armor though.</span></li><li><span class="tr" data-en="For starters use 1 HP, 5 DEF distribution in the menu." data-ko="처음에는 메뉴에서 HP 1, DEF 5 분배를 쓰세요.">For starters use 1 HP, 5 DEF distribution in the menu.</span></li><li><span class="tr" data-en="General rule is that if you get 1 shot it means you need more HP. If you can survve some hits then you need more DEF." data-ko="일반적으로 한 방에 죽으면 HP가 더 필요하고, 몇 대 버틴다면 DEF가 더 필요합니다.">General rule is that if you get 1 shot it means you need more HP. If you can survve some hits then you need more DEF.</span></li><li><span class="tr" data-en="When reading progression below look at the DEF requirements. It vital, you cant be below the boss DEF requirements. As for the HP rule of thumb is you need 2,5% hp of total def, but in many cases its not needed (sometimes you need 1,65% only)." data-ko="아래 진행표를 볼 때는 DEF 요구치를 확인하세요. 아주 중요합니다. 보스 DEF 요구치보다 낮으면 안 됩니다. HP는 대략 총 DEF의 2.5%가 필요하지만 대부분은 그만큼 필요 없습니다(1.65%면 되는 경우도 있음).">When reading progression below look at the DEF requirements. It vital, you cant be below the boss DEF requirements. As for the HP rule of thumb is you need 2,5% hp of total def, but in many cases its not needed (sometimes you need 1,65% only).</span></li><li><span class="tr" data-en="If you reach requirements and still cant beat the boss then observe boss ATK dmg - if you are very close (boss dmg vs your max hp) then try changing stat distribution to 1 HP rest 0 to pump your HP. If you still cant make it it could mean you lack essential EQ equipped (like suppresion gem, hourglass etc)" data-ko="요구치를 채웠는데도 보스를 못 잡으면 보스의 ATK 피해를 보세요 - 보스 피해와 내 최대 HP가 아주 비슷하다면 스탯 분배를 HP 1, 나머지 0으로 바꿔 HP를 끌어올리세요. 그래도 안 되면 필수 장비(suppression gem, hourglass 등)가 빠져 있을 수 있습니다">If you reach requirements and still cant beat the boss then observe boss ATK dmg - if you are very close (boss dmg vs your max hp) then try changing stat distribution to 1 HP rest 0 to pump your HP. If you still cant make it it could mean you lack essential EQ equipped (like suppresion gem, hourglass etc)</span></li><li><span class="tr" data-en="Change battle speed to x 2.0" data-ko="전투 속도를 x 2.0으로 바꾸세요">Change battle speed to x 2.0</span></li><li><span class="tr" data-en="Some items are passive, you dont need to equip them to gain their effect." data-ko="일부 아이템은 패시브라서 장착하지 않아도 효과가 적용됩니다.">Some items are passive, you dont need to equip them to gain their effect.</span></li><li><span class="tr" data-en="You can defeat some bossess with DEF/HP below reuirements in progression table. It is possible if you roll a 0.7 enemy ATK bonus - the most powerful bonus in the game (at least till late NM (Normal Mode). I wont spoiler now why :)" data-ko="진행표의 DEF/HP 요구치보다 낮아도 잡을 수 있는 보스가 있습니다. 적 ATK 0.7 보너스가 뜨면 가능합니다 - 게임에서 가장 강력한 보너스입니다(최소한 NM(노멀 모드) 후반까지는). 이유는 스포일러라 말하지 않겠습니다 :)">You can defeat some bossess with DEF/HP below reuirements in progression table. It is possible if you roll a 0.7 enemy ATK bonus - the most powerful bonus in the game (at least till late NM (Normal Mode). I wont spoiler now why :)</span></li><li><span class="tr" data-en="At some point in the game you will be able to start crafting (blue items). Dont forget to do it or you will not be able to proceed." data-ko="게임 중 어느 시점부터 제작(파란색 아이템)이 가능해집니다. 잊지 말고 하세요. 안 하면 진행할 수 없습니다.">At some point in the game you will be able to start crafting (blue items). Dont forget to do it or you will not be able to proceed.</span></li><li><span class="tr" data-en="For startes use CHAR nr 14 (blue guy without hat). Later on you will switch to CHAR 10 (blue guy with hat)" data-ko="처음에는 캐릭터 14번(모자 없는 파란 캐릭터)을 쓰세요. 나중에 캐릭터 10번(모자 쓴 파란 캐릭터)으로 바꿉니다">For startes use CHAR nr 14 (blue guy without hat). Later on you will switch to CHAR 10 (blue guy with hat)</span></li><li><span class="tr" data-en="At the begining the 1,65%-2,50% HP rule does not apply because you have more HP than DEF so DEF req may vary depending on how much HP you have. So it is possible to get lower on def. Later on in the game DEF REQ is a MUST." data-ko="초반에는 DEF보다 HP가 많아서 HP 1.65~2.50% 규칙이 적용되지 않습니다. 그래서 HP가 얼마냐에 따라 DEF 요구치가 달라질 수 있고, DEF가 더 낮아도 됩니다. 후반에는 DEF 요구치가 필수입니다.">At the begining the 1,65%-2,50% HP rule does not apply because you have more HP than DEF so DEF req may vary depending on how much HP you have. So it is possible to get lower on def. Later on in the game DEF REQ is a MUST.</span></li><li><span class="tr" data-en="Be sure to use your bonuses to farm EXP in highest possible areas" data-ko="보너스를 활용해 가능한 한 높은 지역에서 경험치를 파밍하세요">Be sure to use your bonuses to farm EXP in highest possible areas</span></li><li><span class="tr" data-en="After run end be sure to buy any EQ in shop for money (additional stat boost). Could save your ass :)" data-ko="런이 끝나면 상점에서 돈으로 장비를 꼭 사세요(추가 스탯 강화). 큰 도움이 될 수 있습니다 :)">After run end be sure to buy any EQ in shop for money (additional stat boost). Could save your ass :)</span></li></ol>
+  </details>
+  <div id="list"><p id="loading">가이드 데이터를 불러오는 중…</p></div>
+ </div>
+</main>
+<aside class="route" id="route" aria-label="Route: 이번 판 사냥 계획">
+ <button class="rhead" id="rHead" aria-expanded="true" aria-controls="rBody"><b>Route</b><span class="tt" id="rSum">0턴</span><span class="ar" id="rAr">접기 ▾</span></button>
+ <div class="rbody" id="rBody">
+  <div class="rrow hd"><span>난</span><span>필드</span><span>Lv</span><span>DEF</span><span>HP</span><span>턴</span></div>
+  <div id="rList"></div>
+  <p class="rempty" id="rEmpty">각 단계의 ＋Route를 누르면 이번 판 사냥 계획에 추가됩니다. 한 번 누를 때마다 1턴씩 늘고, 빼려면 그 아래 Clear를 누르세요.</p>
+  <div class="rfoot"><span id="rMax"></span><button id="rClear">비우기</button></div>
+ </div>
+</aside>
+<footer class="band">
+ <div class="wrap">
+  <p id="saveNote">체크 표시는 이 페이지에서 내 계정으로 저장되어 다른 기기에서도 이어서 볼 수 있습니다. 같은 링크를 다른 사람이 열면 각자 따로 기록됩니다.</p>
+  <section class="bk" aria-labelledby="bkH">
+   <h3 id="bkH">진행도 백업</h3>
+   <p>체크 표시와 Route를 파일이나 텍스트로 내보내고, 다른 기기·브라우저에서 가져올 수 있습니다. 가져오면 지금 진행도를 덮어씁니다.</p>
+   <div class="bkb">
+    <button id="exF">파일로 내보내기</button>
+    <button id="exC">텍스트 복사</button>
+    <button id="imFb">파일에서 가져오기</button>
+    <input type="file" id="imF" accept=".json,application/json" hidden>
+   </div>
+   <textarea id="imT" rows="3" placeholder="복사해 둔 백업 텍스트를 여기에 붙여넣기" aria-label="백업 텍스트 붙여넣기"></textarea>
+   <div class="bkb"><button id="imB">붙여넣은 내용 가져오기</button></div>
+   <p id="bkMsg" role="status"></p>
+  </section>
+  <button id="reset">전체 체크 초기화</button>
+ </div>
+</footer>
+<dialog class="dlg" id="dlg2"><p id="dlg2t"></p><div><button id="no2">취소</button><button id="yes2" style="background:var(--hero);color:#fff;border-color:var(--hero)">가져오기</button></div></dialog>
+<dialog class="dlg" id="dlg"><p>모든 체크 표시를 지웁니다. 되돌릴 수 없습니다. 계속할까요?</p><div><button id="no">취소</button><button id="yes" style="background:var(--acc);color:#fff;border-color:var(--acc)">초기화</button></div></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS='loadyaho-progress-v1',LL='loadyaho-lang-v1';
+let ko=false,flip=new Set();
+try{ko=localStorage.getItem(LL)==='ko'}catch(e){}
+const tr=(id,en,k)=>k?`<span class="tr" data-i="${id}" data-en="${esc(en)}" data-ko="${esc(k)}" title="클릭하면 한글/영어 전환">${esc(en)}</span>`:esc(en);
+let rows=[],done=new Set(),db=null,col=null;
+let view={q:'',m:'',hide:false};
+try{done=new Set(JSON.parse(localStorage.getItem(LS)||'[]'))}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify([...done]))}catch(e){}};
+
+const hp=s=>s.replace(/,K/g,'K').replace(/,M/g,'M');
+const CHAPTERS=[
+ {id:'nm',name:'1장 · 노멀 모드 (NM)',test:r=>r.mode==='NM'},
+ {id:'hm',name:'2장 · 하드 모드 & NM2',test:r=>r.mode!=='HM2'},
+ {id:'hm2',name:'3장 · HM2 & 엔드게임',test:()=>true}];
+
+function setup(t){
+ const s=t.replace(/^SETUP:\s*/i,'');
+ const w=(s.match(/⚔️\s*(.*?)\s*🦺/)||[])[1]||'';
+ const a=(s.match(/🦺\s*(.*?)\s*🔲/)||[])[1]||'';
+ const slots=[...s.matchAll(/🔲\s*#(\d)\s*:\s*([^🔲⭐]*)/g)].map(m=>['액세서리 #'+m[1],m[2].trim()]);
+ const st=s.indexOf('⭐')>=0?s.slice(s.indexOf('⭐')):'';
+ const stars=[...st.matchAll(/(⭐+)\s*([^⭐]*)/g)].map(m=>[m[1].length+'성 슬롯',m[2].replace(/,\s*$/,'').trim()]);
+ const cells=[['무기',w],['방어구',a],...slots,...stars].filter(c=>c[1]);
+ if(!cells.length) return `<p>${esc(t)}</p>`;
+ return `<div class="gear">${cells.map(c=>`<div><i>${esc(c[0])}</i>${esc(c[1])}</div>`).join('')}</div>`;
+}
+function subHtml(s){
+ if(s.kind==='note') return `<div class="sb note" data-k="${s.k}">${tr(s.k,s.text,s.ko)}</div>`;
+ const lab=s.kind==='setup'?'<span class="tag">세팅</span>':s.kind==='craft'?'<span class="tag craft">제작</span>':'<span class="tag act">교체</span>';
+ const body=s.kind==='setup'?`<div style="padding-top:10px">${lab}<b style="font-size:14px">추천 장비 세팅 적용</b>${setup(s.text)}</div>`:`<p>${lab}${tr(s.k,s.text,s.ko)}</p>`;
+ return `<div class="sb" data-k="${s.k}"><input type="checkbox" class="ck sm" data-k="${s.k}" aria-label="${esc(s.kind==='setup'?'세팅 적용':s.text)}">${body}</div>`;
+}
+function stepHtml(m){
+ const head=[m.map,m.zone&&('Zone '+m.zone)].filter(Boolean).join(' · ');
+ const req=[m.def&&`<div><b>${esc(m.def)}</b><span>DEF 요구</span></div>`,m.hp&&`<div><b>${esc(hp(m.hp))}</b><span>HP 권장</span></div>`].filter(Boolean).join('');
+ const items=m.items.map((it,i)=>`<label><input type="checkbox" class="ck sm" data-k="${m.k}i${i}" aria-label="${esc(it.n)} 맥스 중복">${it.c?'<span class="cr">제작 </span>':''}${esc(it.n)}</label>`).join('');
+ return `<section class="step ${m.mode}" id="s-${m.k}" data-k="${m.k}">
+  <div class="head">${m.start?'<span></span>':`<input type="checkbox" class="ck" data-k="${m.k}" aria-label="${esc(m.id+' '+head)} 클리어">`}
+   <div class="t">${m.start?esc(head):`<span class="id">#${esc(m.id)}</span>${esc(head)}<span class="mode">${esc(m.mode)}</span>`}${m.warn?'<span class="uv">추정치</span>':''}${m.boss?`<span class="boss">보스: ${esc(m.boss)}</span>`:''}</div>
+   <div class="req">${req}${m.start?'':`<div class="rbox"><button class="radd" data-r="${m.k}" aria-label="${esc(head)} Route에 1턴 추가">＋Route<span class="rc"></span></button><button class="rclr" data-rc="${m.k}" hidden aria-label="${esc(head)} Route에서 모두 빼기">Clear</button></div>`}</div></div>
+  ${items?`<div class="items" aria-label="파밍 아이템">${items}</div>`:''}
+  ${m.info?`<p class="info">${tr(m.k+'n',m.info,m.infoKo)}</p>`:''}
+  ${m.subs.length?`<div class="subs">${m.subs.map(subHtml).join('')}</div>`:''}
+ </section>`;
+}
+function build(data){
+ const mains=[];let cur={k:'start',map:'시작 준비',mode:'NM',id:'0',zone:'',def:'',hp:'',boss:'',items:[],info:'',subs:[],start:1};
+ const groups=[cur];
+ for(const r of data){
+  if(r.t==='m'){cur={...r,subs:[]};groups.push(cur);mains.push(cur)}
+  else if(r.t==='w')groups.push(r);
+  else cur.subs.push(r);
+ }
+ rows=groups;
+ let html='',ch=-1,mi=0;
+ for(const g of groups){
+  if(g.t==='w'){html+=`<div class="warnbox" data-k="${g.k}"><b>여기부터는 추정 데이터</b>${g.text.map((t,i)=>`<p>${tr(g.k+'_'+i,t,g.ko[i])}</p>`).join('')}<p>원작자가 세이브를 잃어 이전 플레이 기록으로 작성한 구간입니다. 요구치·세팅이 다소 다를 수 있습니다.</p></div>`;continue}
+  if(!g.start){const c=CHAPTERS.findIndex(c=>c.test(g));if(c>ch){ch=c;html+=`<h2 id="${CHAPTERS[c].id}" data-ch="${c}">${CHAPTERS[c].name}<small id="c-${c}"></small></h2>`}}
+  else html+=`<h2 id="start">시작하기</h2>`;
+  g.ch=Math.max(ch,0);html+=stepHtml(g);
+ }
+ $('#list').innerHTML=html;
+ $('#map').innerHTML=mains.map(m=>`<i class="${m.mode}" data-k="${m.k}" title="#${esc(m.id)} ${esc(m.map)} ${esc(m.zone)}"></i>`).join('');
+ window._mains=mains;
+ paint();filter();applyLang();renderRoute();
+}
+function applyLang(){
+ document.querySelectorAll('.tr').forEach(el=>{const on=ko!==flip.has(el.dataset.i||el.dataset.en);el.textContent=on?el.dataset.ko:el.dataset.en;el.classList.toggle('ko',on)});
+ $('#lang').textContent=ko?'모두 영어로':'모두 한글로';$('#lang').setAttribute('aria-pressed',String(ko));
+}
+function paint(){
+ document.querySelectorAll('input[data-k]').forEach(i=>{const on=done.has(i.dataset.k);i.checked=on;const sb=i.closest('.sb');if(sb)sb.classList.toggle('ok',on)});
+ const mains=window._mains||[];
+ let nextK=null,nm=0;
+ for(const m of mains){const on=done.has(m.k);if(on)nm++;else if(!nextK)nextK=m.k;document.getElementById('s-'+m.k).classList.toggle('ok',on)}
+ document.querySelectorAll('#map i').forEach(i=>{i.classList.toggle('on',done.has(i.dataset.k));i.classList.toggle('next',i.dataset.k===nextK)});
+ const all=[...document.querySelectorAll('input[data-k]')];
+ const items=all.filter(i=>/i\d+$/.test(i.dataset.k)),subs=all.filter(i=>i.classList.contains('sm')&&!/i\d+$/.test(i.dataset.k));
+ const cnt=a=>a.filter(i=>i.checked).length;
+ $('#pct').textContent=(mains.length?Math.floor(nm/mains.length*100):0)+'%';
+ $('#sMain').textContent=nm+'/'+mains.length;
+ $('#sItem').textContent=cnt(items)+'/'+items.length;
+ $('#sSub').textContent=cnt(subs)+'/'+subs.length;
+ CHAPTERS.forEach((c,ci)=>{const el=document.getElementById('c-'+ci);if(!el)return;const ms=mains.filter(m=>m.ch===ci);el.textContent=`${ms.filter(m=>done.has(m.k)).length}/${ms.length} 클리어`});
+ window._next=nextK;
+ if(!$('#vItems').hidden)renderItems();
+ if(view.hide)filter();
+}
+function filter(){
+ const q=view.q.trim().toLowerCase();
+ for(const g of rows){
+  if(g.t==='w'){document.querySelector(`[data-k="${g.k}"]`).hidden=!!(q||view.m);continue}
+  const el=document.getElementById('s-'+g.k);
+  const text=[g.map,g.zone,g.boss,g.info,g.id,...g.items.map(i=>i.n),...g.subs.map(s=>s.text+' '+(s.ko||'')),g.infoKo||''].join(' ').toLowerCase();
+  el.hidden=(view.m&&g.mode!==view.m)||(q&&!text.includes(q))||(view.hide&&done.has(g.k));
+ }
+ document.querySelectorAll('#list h2').forEach(h=>{h.hidden=!!(q||view.m)});
+}
+async function setKey(k,on){
+ on?done.add(k):done.delete(k);saveLocal();paint();
+ if(col){try{on?await col.doc(k).set({on:true,at:Date.now()}):await col.doc(k).delete()}catch(e){$('#sync').textContent='저장 실패: 이 기기에만 저장됨'}}
+}
+document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k)setKey(k,e.target.checked)});
+$('#map').addEventListener('click',e=>{const k=e.target.dataset?.k;if(k)go(k)});
+function go(k){const el=document.getElementById('s-'+k);if(!el)return;if(location.hash==='#items'){history.replaceState(null,'',location.pathname+location.search);show()}if(el.hidden){view={q:'',m:'',hide:false};$('#q').value='';syncChips();filter()}el.scrollIntoView({block:'start'});el.querySelector('.ck').focus({preventScroll:true})}
+document.addEventListener('click',e=>{const el=e.target.closest?.('.tr');if(!el)return;e.preventDefault();const id=el.dataset.i||el.dataset.en;flip.has(id)?flip.delete(id):flip.add(id);applyLang()});
+$('#lang').addEventListener('click',()=>{ko=!ko;flip.clear();try{localStorage.setItem(LL,ko?'ko':'en')}catch(e){}applyLang()});
+$('#next').addEventListener('click',()=>{if(window._next)go(window._next)});
+$('#q').addEventListener('input',e=>{view.q=e.target.value;filter()});
+function syncChips(){document.querySelectorAll('.chip[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===view.m)));$('#hide').setAttribute('aria-pressed',String(view.hide))}
+document.querySelectorAll('.chip[data-m]').forEach(b=>b.addEventListener('click',()=>{view.m=b.dataset.m;syncChips();filter()}));
+$('#hide').addEventListener('click',()=>{view.hide=!view.hide;syncChips();filter()});
+$('#reset').addEventListener('click',()=>{try{$('#dlg').showModal()}catch(e){}});
+$('#no').addEventListener('click',()=>$('#dlg').close());
+$('#yes').addEventListener('click',async()=>{$('#dlg').close();const ks=[...done];done.clear();saveLocal();paint();if(col)for(const k of ks){try{await col.doc(k).delete()}catch(e){}}});
+
+addEventListener('claude:export',e=>e.detail.setRows('#list',(window._mains||[]).map(m=>({'ID':m.id,'모드':m.mode,'지역':m.map,'존':m.zone,'보스':m.boss,'DEF 요구':m.def,'HP 권장':hp(m.hp),'파밍 아이템':m.items.map((it,i)=>(done.has(m.k+'i'+i)?'[x] ':'[ ] ')+it.n).join(', '),'클리어':done.has(m.k)?'예':'아니오'}))));
+
+const h=window.claude?.hot;
+h?.snapshot?.(()=>view);
+function restore(d){if(d&&typeof d.q==='string'){view={q:d.q,m:d.m||'',hide:!!d.hide};$('#q').value=view.q;syncChips();if(rows.length)filter()}}
+h?.ready?h.ready(restore):restore(h?.data);
+
+let items=[],iv={t:'w',m:'',q:'',c:false};
+const TN={w:'무기',a:'방어구',c:'액세서리',m:'제작(Mix)'};
+let mix=[],unk=false;const TK={Accessory:'액세서리',Weapon:'무기',Armor:'방어구'};
+function renderMix(){
+ const q=iv.q.trim().toLowerCase(),res=new Set(mix.map(x=>x.n.toLowerCase()));
+ const ord=x=>isNaN(+x.p)?999:+x.p;
+ const list=mix.filter(x=>(unk||x.n!=='CHINESE')&&(!q||(x.n+' '+x.cs.join(' ')+' '+x.t+' '+x.no).toLowerCase().includes(q))).sort((a,b)=>ord(a)-ord(b));
+ $('#icount').textContent=`제작(Mix) ${list.length}개 표시 · 제작 순서대로 정렬${unk?'':' · 이름 미확인(원본 CHINESE) 항목 숨김'}`;
+ const nm=s=>s==='CHINESE'?'<span class="unk">미확인</span>':esc(s);
+ $('#mbody').innerHTML=list.map(x=>`<tr><td>${nm(x.n)}</td><td data-l="순서">${x.p&&x.p!=='??'?esc(x.p)+'번째':'<span class="unk">미정</span>'}</td><td data-l="종류">${esc(TK[x.t]||x.t)}</td><td data-l="Mix No">${esc(x.no)}</td><td data-l="패시브">${x.ps==='Yes'?'패시브':x.ps==='No'?'장착':'?'}</td><td class="src" data-l="재료"><div class="cps">${x.cs.map(c=>`<span class="cp${res.has(c.toLowerCase())?' mx':''}">${nm(c)}</span>`).join('')}</div></td></tr>`).join('');
+}
+const fmt=v=>{const a=Math.abs(v);return a>=1e9?+(v/1e9).toFixed(2)+'B':a>=1e6?+(v/1e6).toFixed(2)+'M':a>=1e4?+(v/1e3).toFixed(1)+'K':String(+v.toFixed(2))};
+function stat(it){return Object.entries(it.st).map(([k,v])=>k.endsWith('%')?`${k.slice(0,-1)} +${v}%`:k==='DEF x'?`×${v}`:`${k} ${fmt(v)}`).join(' · ')}
+function where(name){const out=[];for(const m of window._mains||[])m.items.forEach((x,i)=>{if(x.n.toLowerCase()===name.toLowerCase())out.push({k:m.k,ik:m.k+'i'+i,id:m.id})});return out}
+function renderItems(){
+ const isM=iv.t==='m';$('#mwrap').hidden=!isM;$('#iwrap').hidden=isM;$('#iunk').hidden=!isM;document.querySelectorAll('[data-im],#icraft').forEach(b=>b.hidden=isM);
+ if(isM)return renderMix();
+ const q=iv.q.trim().toLowerCase();
+ const list=items.filter(it=>it.s===iv.t&&(!iv.m||it.m===iv.m)&&(!iv.c||it.c)&&(!q||(it.n+' '+it.a+' '+it.b+' '+it.no).toLowerCase().includes(q)));
+ $('#icount').textContent=`${TN[iv.t]} ${list.length}개 표시`;
+ $('#ibody').innerHTML=list.map(it=>{
+  const w=where(it.n),on=w.some(x=>done.has(x.ik));
+  const md=['NM','NM2','HM','HM2'].includes(it.m)?`<span class="mode ${it.m}">${it.m}</span>`:`<span class="mode x">${esc(it.m||(it.c?'Mix':'-'))}</span>`;
+  return `<tr><td>${esc(it.n)}${it.c?' <span class="tag craft">제작</span>':''}</td><td data-l="No.">${esc(it.no)}</td><td data-l="모드">${md}</td><td class="src" data-l="획득처">${esc(it.a)}${it.b?'<br>'+esc(it.b):''}</td><td class="st" data-l="능력치">${esc(stat(it))}</td><td data-l="진행표">${w.length?`<button class="lk${on?' on':''}" data-go="${w[0].k}">${on?'✓ ':''}#${esc(w[0].id)}</button>`:''}</td></tr>`}).join('');
+}
+$('#ibody').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('#iq').addEventListener('input',e=>{iv.q=e.target.value;renderItems()});
+function syncI(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===iv.t)));document.querySelectorAll('[data-im]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.im===iv.m)));$('#icraft').setAttribute('aria-pressed',String(iv.c))}
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{iv.t=b.dataset.t;syncI();renderItems()}));
+document.querySelectorAll('[data-im]').forEach(b=>b.addEventListener('click',()=>{iv.m=b.dataset.im;syncI();renderItems()}));
+$('#icraft').addEventListener('click',()=>{iv.c=!iv.c;syncI();renderItems()});
+$('#iunk').addEventListener('click',()=>{unk=!unk;$('#iunk').setAttribute('aria-pressed',String(unk));renderItems()});
+fetch('mix.json').then(r=>r.json()).then(d=>{mix=d;if(iv.t==='m'&&!$('#vItems').hidden)renderItems()}).catch(()=>{});
+
+/* ---- Route ---- */
+const LR='loadyaho-route-v1',LO='loadyaho-route-open';
+let route=[],rTimer=null;
+try{route=JSON.parse(localStorage.getItem(LR)||'[]').filter(r=>r&&r.k&&r.n>0)}catch(e){}
+let rOpen=true;try{const v=localStorage.getItem(LO);rOpen=v===null?innerWidth>640:v==='1'}catch(e){}
+const AB={'Meadow':'MEA','Meadow 2':'ME2','Forest':'FOR','Desert':'DES','Barrens':'BAR','Castle':'CAS','Castle 2':'CA2','Cemetary':'CEM','Dark Cemetary':'DCM','Dark Castle':'DCS','Dark Pit':'DPT','Dark Pit 2':'DP2','Dark Path 2':'DA2','Maze':'MAZ','Maze Escape':'MZE','Heaven':'HEV','Heaven 2':'HV2','Crystals':'CRY','Chaos':'CHA','Stairway':'STW','New Castle':'NCS','New Castle 2':'NC2','Twilight':'TWI','Corrupted Heaven':'CRH','Fear':'FEA','Fear 2':'FE2','Wind Cave':'WND','Wind Cave 2':'WN2','Ice Cave':'ICE','Ice Cave 2':'IC2','Fire Cave':'FIR','Fire Cave 2':'FI2','Thunder Cave':'THU','Thunder Cave 2':'TH2','Dragon Pathway':'DRG','Violet Space':'VIO','Space':'SPC','No Name':'NON','NM2 TP Shop':'TPS'};
+const ab=m=>AB[m.trim()]||m.replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase();
+const ICON={NM:['N',0],NM2:['N',1],HM:['H',0],HM2:['H',1]};
+const num=s=>{const m=String(s).replace(/,/g,'.').match(/([\d.]+)\s*([KMB]?)/i);return m?+m[1]*({K:1e3,M:1e6,B:1e9}[m[2].toUpperCase()]||1):0};
+const step=k=>(window._mains||[]).find(m=>m.k===k);
+function saveRoute(){try{localStorage.setItem(LR,JSON.stringify(route))}catch(e){}clearTimeout(rTimer);if(col)rTimer=setTimeout(()=>{rTimer=null;return col.doc('_route').set({list:route,at:Date.now()}).catch(()=>{})},600)}
+function renderRoute(){
+ const rows=route.map((r,i)=>({...r,i,m:step(r.k)})).filter(r=>r.m);
+ const turns=route.reduce((a,r)=>a+r.n,0);
+ $('#rSum').textContent=`총 ${turns}턴`;
+ $('#rEmpty').hidden=rows.length>0;
+ $('#rList').innerHTML=rows.map(r=>{const m=r.m,[ch,two]=ICON[m.mode]||['?',0];return `<div class="rrow ${m.mode}"><span class="ri${two?' two':''}" title="${esc(m.mode)}">${ch}</span><button class="rf" data-go="${m.k}" title="${esc(m.map)} · #${esc(m.id)}">${esc(ab(m.map))}</button><span>${esc(m.zone)}</span><span>${esc(m.def)}</span><span>${esc(hp(m.hp)||'-')}</span><span class="rn"><b>${r.n}</b></span></div>`}).join('');
+ const mx=rows.reduce((a,r)=>num(r.m.def)>num(a?.def||0)?r.m:a,null);
+ $('#rMax').textContent=mx?`최고 요구 DEF ${mx.def}${mx.hp?' · HP '+hp(mx.hp):''} (${ab(mx.map)} ${mx.zone})`:'';
+ const cnt={};route.forEach(r=>cnt[r.k]=(cnt[r.k]||0)+r.n);
+ document.querySelectorAll('.radd').forEach(b=>{const n=cnt[b.dataset.r]||0;b.classList.toggle('in',n>0);b.querySelector('.rc').textContent=n?` ×${n}`:'';const c=b.nextElementSibling;if(c)c.hidden=!n});
+ $('#route').classList.toggle('closed',!rOpen);$('#rHead').setAttribute('aria-expanded',String(rOpen));$('#rAr').textContent=rOpen?'접기 ▾':'펼치기 ▴';
+}
+function addRoute(k){const last=route[route.length-1];if(last&&last.k===k)last.n++;else route.push({k,n:1});saveRoute();renderRoute()}
+document.addEventListener('click',e=>{const b=e.target.closest?.('.radd');if(b)addRoute(b.dataset.r);const c=e.target.closest?.('.rclr');if(c){route=route.filter(r=>r.k!==c.dataset.rc);saveRoute();renderRoute()}});
+$('#rList').addEventListener('click',e=>{const d=e.target.closest('[data-rd]'),u=e.target.closest('[data-ri]'),g=e.target.closest('[data-go]');
+ if(d){const r=route[+d.dataset.rd];if(--r.n<=0)route.splice(+d.dataset.rd,1);saveRoute();renderRoute()}
+ else if(u){route[+u.dataset.ri].n++;saveRoute();renderRoute()}
+ else if(g)go(g.dataset.go)});
+$('#rHead').addEventListener('click',()=>{rOpen=!rOpen;try{localStorage.setItem(LO,rOpen?'1':'0')}catch(e){}renderRoute()});
+$('#rClear').addEventListener('click',()=>{route=[];saveRoute();renderRoute()});
+renderRoute();
+function show(){const it=location.hash==='#items';$('#route').hidden=it;$('#vItems').hidden=!it;$('#vCheck').hidden=it;$('#ctlItems').hidden=!it;$('#ctlCheck').hidden=it;$('#tItems').toggleAttribute('aria-current',it);$('#tCheck').toggleAttribute('aria-current',!it);if(it){$('#tItems').setAttribute('aria-current','page');renderItems()}else $('#tCheck').setAttribute('aria-current','page')}
+$('#tCheck').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);show()});
+addEventListener('hashchange',show);show();
+fetch('items.json').then(r=>r.json()).then(d=>{items=d;if(!$('#vItems').hidden)renderItems()}).catch(()=>{$('#icount').textContent='아이템 데이터를 불러오지 못했습니다.'});
+fetch('data.json').then(r=>r.json()).then(build).catch(()=>{$('#list').textContent='가이드 데이터를 불러오지 못했습니다. 새로고침해 주세요.'});
+
+/* ---- backup ---- */
+function today(){const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+const pack=()=>JSON.stringify({app:'loadyaho-checklist',v:1,at:new Date().toString(),done:[...done],route});
+const msg=s=>$('#bkMsg').textContent=s;
+$('#exF').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download='loadyaho-progress-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('백업 파일을 내려받았습니다. 다운로드가 안 되면 텍스트 복사를 쓰세요.')}catch(e){msg('이 화면에서는 파일 다운로드가 막혀 있습니다. 텍스트 복사를 쓰세요.')}});
+$('#exC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pack());msg('백업 텍스트를 복사했습니다. 메모장이나 메신저에 붙여넣어 보관하세요.')}catch(e){$('#imT').value=pack();$('#imT').select();msg('자동 복사가 막혀 있어 아래 칸에 넣었습니다. 직접 복사하세요.')}});
+let pending=null;
+function readBackup(txt){
+ let o;try{o=JSON.parse(txt)}catch(e){msg('백업 형식이 아닙니다 (JSON을 읽을 수 없음).');return}
+ if(!o||o.app!=='loadyaho-checklist'||!Array.isArray(o.done)){msg('이 체크리스트의 백업이 아닙니다.');return}
+ pending={done:o.done.filter(k=>typeof k==='string'&&/^r\d+(i\d+)?$/.test(k)),route:Array.isArray(o.route)?o.route.filter(r=>r&&typeof r.k==='string'&&r.n>0).map(r=>({k:r.k,n:Math.floor(r.n)})):[]};
+ $('#dlg2t').textContent=`백업(${o.at||'날짜 없음'})의 체크 ${pending.done.length}개, Route ${pending.route.length}줄로 지금 진행도(체크 ${done.size}개)를 덮어씁니다. 계속할까요?`;
+ try{$('#dlg2').showModal()}catch(e){}
+}
+$('#imFb').addEventListener('click',()=>$('#imF').click());
+$('#imF').addEventListener('change',async e=>{const f=e.target.files[0];if(f)readBackup(await f.text());e.target.value=''});
+$('#imB').addEventListener('click',()=>{const v=$('#imT').value.trim();if(v)readBackup(v);else msg('붙여넣은 내용이 없습니다.')});
+$('#no2').addEventListener('click',()=>{pending=null;$('#dlg2').close()});
+$('#yes2').addEventListener('click',async()=>{
+ $('#dlg2').close();if(!pending)return;
+ const old=done,nw=new Set(pending.done);done=nw;route=pending.route;pending=null;
+ saveLocal();saveRoute();paint();renderRoute();$('#imT').value='';
+ msg(`가져오기 완료: 체크 ${nw.size}개, Route ${route.length}줄`);
+ if(col){for(const k of old)if(!nw.has(k))col.doc(k).delete().catch(()=>{});for(const k of nw)if(!old.has(k))col.doc(k).set({on:true,at:Date.now()}).catch(()=>{})}
+});
+if(!window.claude){$('#saveNote').textContent='체크 표시와 Route는 이 브라우저에 자동 저장됩니다. 다른 기기나 브라우저로 옮기려면 아래 진행도 백업을 쓰세요.';$('#sync').textContent='이 브라우저에 자동 저장됨'}
+
+(async()=>{
+ if(!window.claude)return;
+ const t=setTimeout(()=>{if(!col)$('#sync').textContent='이 기기에만 저장 중 (계정 저장소 연결 안 됨)'},10000);
+ try{
+  db=await window.claude?.use?.('db');const user=await window.claude?.use?.('user');
+  if(!db||!user){clearTimeout(t);$('#sync').textContent='이 기기에만 저장 중 (계정 저장소 연결 안 됨)';return}
+  const id=await user.id();
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(snap=>{
+   clearTimeout(t);
+   if(snap.metadata?.fromCache&&!snap.docs.length)return;
+   const rd=snap.docs.find(d=>d.id==='_route');
+   if(rd&&!snap.metadata?.hasPendingWrites&&!rTimer){const l=rd.data()?.list;if(Array.isArray(l)&&JSON.stringify(l)!==JSON.stringify(route)){route=l.filter(r=>r&&r.k&&r.n>0);try{localStorage.setItem(LR,JSON.stringify(route))}catch(e){}renderRoute()}}
+   else if(!rd&&route.length&&!snap.metadata?.fromCache&&!rTimer)saveRoute();
+   const remote=new Set(snap.docs.filter(d=>d.data()?.on).map(d=>d.id));
+   if(!remote.size&&done.size&&!snap.metadata?.fromCache){
+    for(const k of done)col.doc(k).set({on:true,at:Date.now()}).catch(()=>{});
+    $('#sync').textContent='이 기기의 체크를 계정에 옮겼습니다';return;
+   }
+   done=remote;saveLocal();paint();
+   $('#sync').textContent='계정에 저장됨 · 다른 기기에서도 이어서 볼 수 있음';
+  },()=>{clearTimeout(t);$('#sync').textContent='이 기기에만 저장 중 (계정 저장소 오류)'});
+ }catch(e){clearTimeout(t);$('#sync').textContent='이 기기에만 저장 중'}
+})();
+}
+</script>
+</body>
+</html>
