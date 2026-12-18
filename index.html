@@ -149,7 +149,8 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--mut)
 .bkb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .bk textarea{width:100%;font:16px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #bkMsg{color:var(--hero);font-weight:700;min-height:1.4em}
-.gear{display:grid;place-content:center;width:44px;min-height:44px;padding:0;flex:none}
+.setbtn{display:grid;place-content:center;width:44px;height:44px;min-height:44px;padding:0;flex:none;margin:0}
+.setbtn svg{display:block}
 .dlg.set{max-width:min(560px,calc(100vw - 24px));width:100%;max-height:calc(100vh - 32px);overflow:auto}
 .dlg.set .bk{margin:12px 0 0;max-width:none}
 .dlg.set .bkb{justify-content:flex-start}
@@ -165,7 +166,7 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--mut)
  .req{grid-column:2;text-align:left}
  .items,.info,.subs{margin-left:0}
  .route{right:8px;left:8px;bottom:8px;width:auto}
- .bar{padding-block:8px}.bar .wrap{gap:6px}#q,#iq{flex-basis:100%}.stats{margin-left:0;font-size:13px;gap:2px 10px;width:100%}.stats b{font-size:14px}.stats .lg{display:none}.gear{order:1;margin-left:auto}.stats{order:2}.tab{padding:0 12px;min-height:40px}.ctl{margin-top:6px}.btns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .bar{padding-block:8px}.bar .wrap{gap:6px}#q,#iq{flex-basis:100%}.stats{margin-left:0;font-size:13px;gap:2px 10px;width:100%}.stats b{font-size:14px}.stats .lg{display:none}.setbtn{order:1;margin-left:auto}.stats{order:2}.tab{padding:0 12px;min-height:40px}.ctl{margin-top:6px}.btns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
@@ -193,7 +194,7 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--mut)
    <span><i class="lg">아이템 맥스 </i>중복 <b id="sItem">0/0</b></span>
    <span><i class="lg">장비 </i>교체·제작<i class="lg">·세팅</i> <b id="sSub">0/0</b></span>
   </div>
-  <button class="gear" id="setB" aria-label="설정: 진행도 백업" title="설정 (진행도 백업)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  <button class="setbtn" id="setB" aria-label="설정: 진행도 백업" title="설정 (진행도 백업)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
  </div>
  <div class="wrap ctl" id="ctlCheck">
   <input type="search" id="q" placeholder="지역, 보스, 아이템 검색" aria-label="검색">
