@@ -85,10 +85,14 @@ body{padding-bottom:90px}
 #map i{background:var(--c)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btns{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}.btns button{flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;max-width:100%;align-items:center}.btns button{flex:none}
 input[type=search]{font:inherit;font-size:16px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);flex:1 1 200px}
 button,.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;flex:none;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
+.seg .chip{border:0;border-radius:8px;min-height:38px;padding:0 12px;background:transparent}
+.seg .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
 #next{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main{padding-block:20px 60px}
@@ -198,29 +202,17 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--mut)
  </div>
  <div class="wrap ctl" id="ctlCheck">
   <input type="search" id="q" placeholder="지역, 보스, 아이템 검색" aria-label="검색">
-  <div class="btns"><button class="chip" data-m="" aria-pressed="true">전체</button>
-  <button class="chip" data-m="NM" aria-pressed="false">NM</button>
-  <button class="chip" data-m="NM2" aria-pressed="false">NM2</button>
-  <button class="chip" data-m="HM" aria-pressed="false">HM</button>
-  <button class="chip" data-m="HM2" aria-pressed="false">HM2</button>
-  <button class="chip" id="hide" aria-pressed="false">완료 숨기기</button>
-  <button class="chip" id="lang" aria-pressed="false">모두 한글로</button>
+  <div class="btns">
+  <div class="seg" role="group" aria-label="모드 필터"><button class="chip" data-m="" aria-pressed="true">전체</button><button class="chip dot NM" data-m="NM" aria-pressed="false">NM</button><button class="chip dot NM2" data-m="NM2" aria-pressed="false">NM2</button><button class="chip dot HM" data-m="HM" aria-pressed="false">HM</button><button class="chip dot HM2" data-m="HM2" aria-pressed="false">HM2</button></div>
+  <div class="seg" role="group" aria-label="보기 옵션"><button class="chip" id="hide" aria-pressed="false">완료 숨기기</button><button class="chip" id="lang" aria-pressed="false">모두 한글로</button></div>
   <button id="next">다음 단계로 ↓</button></div>
  </div>
  <div class="wrap ctl" id="ctlItems" hidden>
   <input type="search" id="iq" placeholder="아이템 이름, 획득 지역 검색" aria-label="아이템 검색">
   <div class="btns">
-  <button class="chip" data-t="w" aria-pressed="true">무기</button>
-  <button class="chip" data-t="a" aria-pressed="false">방어구</button>
-  <button class="chip" data-t="c" aria-pressed="false">액세서리</button>
-  <button class="chip" data-t="m" aria-pressed="false">제작(Mix)</button>
-  <button class="chip" id="iunk" aria-pressed="false" hidden>미확인 포함</button>
-  <button class="chip" data-im="" aria-pressed="true">모든 모드</button>
-  <button class="chip" data-im="NM" aria-pressed="false">NM</button>
-  <button class="chip" data-im="NM2" aria-pressed="false">NM2</button>
-  <button class="chip" data-im="HM" aria-pressed="false">HM</button>
-  <button class="chip" data-im="HM2" aria-pressed="false">HM2</button>
-  <button class="chip" id="icraft" aria-pressed="false">제작 아이템만</button></div>
+  <div class="seg" role="group" aria-label="아이템 종류"><button class="chip" data-t="w" aria-pressed="true">무기</button><button class="chip" data-t="a" aria-pressed="false">방어구</button><button class="chip" data-t="c" aria-pressed="false">액세서리</button><button class="chip" data-t="m" aria-pressed="false">제작(Mix)</button></div>
+  <div class="seg" role="group" aria-label="모드 필터" id="gMode"><button class="chip" data-im="" aria-pressed="true">전체</button><button class="chip dot NM" data-im="NM" aria-pressed="false">NM</button><button class="chip dot NM2" data-im="NM2" aria-pressed="false">NM2</button><button class="chip dot HM" data-im="HM" aria-pressed="false">HM</button><button class="chip dot HM2" data-im="HM2" aria-pressed="false">HM2</button></div>
+  <div class="seg" role="group" aria-label="보기 옵션"><button class="chip" id="icraft" aria-pressed="false">제작 아이템만</button><button class="chip" id="iunk" aria-pressed="false" hidden>미확인 포함</button></div></div>
  </div>
 </div>
 <main class="band">
@@ -417,7 +409,7 @@ const fmt=v=>{const a=Math.abs(v);return a>=1e9?+(v/1e9).toFixed(2)+'B':a>=1e6?+
 function stat(it){return Object.entries(it.st).map(([k,v])=>k.endsWith('%')?`${k.slice(0,-1)} +${v}%`:k==='DEF x'?`×${v}`:`${k} ${fmt(v)}`).join(' · ')}
 function where(name){const out=[];for(const m of window._mains||[])m.items.forEach((x,i)=>{if(x.n.toLowerCase()===name.toLowerCase())out.push({k:m.k,ik:m.k+'i'+i,id:m.id})});return out}
 function renderItems(){
- const isM=iv.t==='m';$('#mwrap').hidden=!isM;$('#iwrap').hidden=isM;$('#iunk').hidden=!isM;document.querySelectorAll('[data-im],#icraft').forEach(b=>b.hidden=isM);
+ const isM=iv.t==='m';$('#mwrap').hidden=!isM;$('#iwrap').hidden=isM;$('#iunk').hidden=!isM;$('#gMode').hidden=isM;$('#icraft').hidden=isM;
  if(isM)return renderMix();
  const q=iv.q.trim().toLowerCase();
  const list=items.filter(it=>it.s===iv.t&&(!iv.m||it.m===iv.m)&&(!iv.c||it.c)&&(!q||(it.n+' '+it.a+' '+it.b+' '+it.no).toLowerCase().includes(q)));
