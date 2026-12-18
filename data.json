@@ -182,7 +182,7 @@
 {"t":"s","k":"r202","id":"108.1","text":"Now you finished NM mode. Congrats! Your journey has just begin. You finished the \"tutorial\" :)","kind":"note","warn":0,"ko":"NM 모드를 끝냈습니다. 축하합니다! 여정은 이제 시작입니다. \"튜토리얼\"을 마친 셈이죠 :)"},
 {"t":"s","k":"r203","id":"108.2","text":"You now have unlocked NM2 and HM mode. We will swap between those modes to progress smoothly.","kind":"note","warn":0,"ko":"이제 NM2와 HM 모드가 해금되었습니다. 두 모드를 오가며 순조롭게 진행합니다."},
 {"t":"s","k":"r204","id":"108.3","text":"First lets go with HM mode and grind some items there","kind":"note","warn":0,"ko":"먼저 HM 모드로 가서 아이템을 좀 파밍합시다"},
-{"t":"m","k":"r205","id":"109","map":"Meadow","mode":"HM","zone":"1","boss":"","def":"You cant die here :)","hp":"","items":[{"n":"Dagger+1","c":0},{"n":"Leather Armor+1","c":0}],"info":"","warn":0},
+{"t":"m","k":"r205","id":"109","map":"Meadow","mode":"HM","zone":"1","boss":"","def":"1","hp":"","items":[{"n":"Dagger+1","c":0},{"n":"Leather Armor+1","c":0}],"info":"","warn":0},
 {"t":"s","k":"r206","id":"109.1","text":"Swap 2 x DEF+5 for HP+5. You will need more HP for a while","kind":"act","warn":0,"ko":"DEF+5 ×2를 HP+5로 교체. 한동안 HP가 더 필요합니다"},
 {"t":"s","k":"r207","id":"109.2","text":"SETUP: ⚔️ ANY  🦺 Blue Light Armor 🔲#1: Mirror of Reflection🔲#2: Recovery Necklace 🔲#3: HP Gem+5 🔲#4: HP Gem+5 🔲#5: HP Gem+5 🔲#6: DEF Gem+5 ⭐⭐⭐ 2 x Four Gods/Gem, ⭐⭐ Four Gods/Gem & Hero Gem, ⭐ Hero Gem & Play Gem+1","kind":"setup","warn":0},
 {"t":"s","k":"r208","id":"109.3","text":"If you need, switch to full HP stat distribution for a while","kind":"note","warn":0,"ko":"필요하면 한동안 스탯을 전부 HP에 분배하세요"},
